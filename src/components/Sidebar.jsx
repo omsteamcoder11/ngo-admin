@@ -7,13 +7,17 @@ const Sidebar = ({ collapsed, mobileOpen, isMobile, isTablet, onClose, onToggleC
 
   const links = [
     { path: '/',           label: 'Dashboard', icon: '📊' },
-    { path: '/donors',     label: 'Donors',    icon: '🤝' },
+    // { path: '/donors',     label: 'Donors',    icon: '🤝' },
     { path: '/sponsors',   label: 'Sponsors',  icon: '💝' },
     { path: '/children',   label: 'Children',  icon: '👶' },
-    { path: '/programs',   label: 'Programs',  icon: '📋' },
+    // { path: '/programs',   label: 'Programs',  icon: '📋' },
     { path: '/campaigns',  label: 'Campaigns', icon: '📣' },
     { path: '/donations',  label: 'Donations', icon: '💰' },
-    { path: '/volunteers', label: 'Volunteers', icon: '🤝' }
+    { path: '/volunteers', label: 'Volunteers', icon: '🤝' },
+    { path: '/media-inquiries',  label: 'Media Inquiries',  icon: '📰' },
+    { path: '/gallery',    label: 'Gallery',         icon: '🖼️' },
+      { path: '/events',          label: 'Events',          icon: '🎉' },
+      { path: '/registrations', label: 'Registrations', icon: '📝' },
   ]
 
   // position & transform logic

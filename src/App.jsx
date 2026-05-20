@@ -10,7 +10,10 @@ import Programs from './pages/Programs'
 import Campaigns from './pages/Campaigns'
 import Donations from './pages/Donations'
 import Volunteers from './pages/Volunteers'
-import './App.css'
+import MediaInquiries from "./pages/MediaInquiries"
+import Gallery from './pages/Gallery'
+import Events from './pages/Events' 
+import Registrations from "./pages/registration";import './App.css'
 
 function App() {
   return (
@@ -26,7 +29,11 @@ function App() {
           <Route path="/campaigns" element={<ProtectedRoute><Campaigns /></ProtectedRoute>} />
           <Route path="/donations" element={<ProtectedRoute><Donations /></ProtectedRoute>} />
           <Route path="/volunteers" element={<ProtectedRoute><Volunteers /></ProtectedRoute>} />
-
+          <Route path="/media-inquiries" element={<ProtectedRoute><MediaInquiries /></ProtectedRoute>} />
+          <Route path="/gallery" element={<ProtectedRoute><Gallery /></ProtectedRoute>} />
+          <Route path="/events" element={<ProtectedRoute><Events /></ProtectedRoute>} />  
+          <Route path="/registrations" element={<Registrations />} />
+          {/* ← ADD THIS */}
         </Routes>
       </BrowserRouter>
     </AuthProvider>

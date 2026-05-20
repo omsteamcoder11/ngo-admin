@@ -52,7 +52,6 @@ export default function Sponsors() {
   const [errorMsg, setErrorMsg]           = useState('')
   const [exportLoading, setExportLoading] = useState(false)
 
-  // ── Fetch ────────────────────────────────────────────────────────────────
   const fetchSponsors = useCallback(async () => {
     setLoading(true)
     setErrorMsg('')
@@ -75,29 +74,25 @@ export default function Sponsors() {
     setTimeout(() => setSuccessMsg(''), 3000)
   }
 
-// ── Activate ─────────────────────────────────────────────────────────────
-const handleActivate = async (id) => {
-  if (!window.confirm('Activate this sponsor?')) return
-  setDeleteLoading(id)
-  setErrorMsg('')
-  try {
-    await axios.put(`${API}/api/sponsors/${id}`,
-      { is_active: true },
-      { headers: { Authorization: `Bearer ${token}` } }
-    )
-    showSuccess('Sponsor activated successfully.')
-    setSelectedSponsor(null)
-    fetchSponsors()
-  } catch {
-    setErrorMsg('Failed to activate sponsor.')
-  } finally {
-    setDeleteLoading(null)
+  const handleActivate = async (id) => {
+    if (!window.confirm('Activate this sponsor?')) return
+    setDeleteLoading(id)
+    setErrorMsg('')
+    try {
+      await axios.put(`${API}/api/sponsors/${id}`,
+        { is_active: true },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      showSuccess('Sponsor activated successfully.')
+      setSelectedSponsor(null)
+      fetchSponsors()
+    } catch {
+      setErrorMsg('Failed to activate sponsor.')
+    } finally {
+      setDeleteLoading(null)
+    }
   }
-}
 
-
-
-  // ── Soft Delete (deactivate) ─────────────────────────────────────────────
   const handleDelete = async (id) => {
     if (!window.confirm('Deactivate this sponsor? This will not delete the record.')) return
     setDeleteLoading(id)
@@ -117,7 +112,6 @@ const handleActivate = async (id) => {
     }
   }
 
-  // ── Hard Delete ──────────────────────────────────────────────────────────
   const handleHardDelete = async (id) => {
     if (!window.confirm('PERMANENTLY delete this sponsor? This cannot be undone.')) return
     setDeleteLoading(id)
@@ -136,7 +130,6 @@ const handleActivate = async (id) => {
     }
   }
 
-  // ── Export CSV ───────────────────────────────────────────────────────────
   const handleExportCSV = () => {
     setExportLoading(true)
     try {
@@ -173,7 +166,6 @@ const handleActivate = async (id) => {
     }
   }
 
-  // ── Filter & Search ──────────────────────────────────────────────────────
   const filtered = sponsors.filter(s => {
     const q = search.toLowerCase()
     const matchSearch = !q || [s.name, s.email, s.phone, s.pan_number, s.child_name]
@@ -183,7 +175,6 @@ const handleActivate = async (id) => {
     return matchSearch && matchStatus && matchCategory
   })
 
-  // ── Pagination ───────────────────────────────────────────────────────────
   const totalPages  = Math.ceil(filtered.length / PER_PAGE)
   const paginated   = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
@@ -191,7 +182,6 @@ const handleActivate = async (id) => {
   const handleStatus = (v) => { setStatusFilter(v); setPage(1) }
   const handleCat    = (v) => { setCategoryFilter(v); setPage(1) }
 
-  // ── Stats ────────────────────────────────────────────────────────────────
   const stats = {
     total:   sponsors.length,
     success: sponsors.filter(s => s.status === 'success').length,
@@ -201,7 +191,6 @@ const handleActivate = async (id) => {
                .reduce((sum, s) => sum + Number(s.monthly_amount || 0), 0),
   }
 
-  // ── Styles ───────────────────────────────────────────────────────────────
   const card = {
     background: 'white', borderRadius: '14px',
     boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
@@ -240,16 +229,48 @@ const handleActivate = async (id) => {
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: translateY(0) } }
         .sponsor-row:hover { background: #f8fafc !important; }
         .action-btn:hover { opacity: 0.8; }
+
+        /* ── Desktop (default) ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+        .filter-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+        .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .modal-actions button { flex: 1; }
+        .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+        .table-wrap table { width: 100%; border-collapse: collapse; min-width: 700px; }
+      
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+
+        /* ── Tablet (≤900px) ── */
+        @media (max-width: 900px) {
+          .stats-grid { grid-template-columns: repeat(3, 1fr) !important; }
+        }
+
+        /* ── Mobile (≤768px) ── */
         @media (max-width: 768px) {
           .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .filter-row { flex-direction: column !important; }
-          .filter-row > * { width: 100% !important; }
+          .filter-row { flex-direction: column !important; align-items: stretch !important; }
+          .filter-row input,
+          .filter-row select,
+          .filter-row button { width: 100% !important; box-sizing: border-box; }
+          .header-row { flex-direction: column !important; align-items: flex-start !important; }
+          .header-actions { width: 100%; }
+          .header-actions button { flex: 1; }
           .desktop-only { display: none !important; }
-          .table-wrap table { min-width: 600px; }
+          .table-wrap table { min-width: 560px; }
+          .modal-grid-2 { grid-template-columns: 1fr !important; }
+          .modal-actions { flex-direction: column !important; }
+          .modal-actions button { width: 100% !important; }
+          .pagination { gap: 4px !important; }
+          .pagination button { padding: 6px 10px !important; font-size: 12px !important; }
         }
+
+        /* ── Small mobile (≤480px) ── */
         @media (max-width: 480px) {
           .stats-grid { grid-template-columns: 1fr 1fr !important; }
-          .header-row { flex-direction: column !important; align-items: flex-start !important; }
+          .table-wrap table { min-width: 480px; font-size: 12px; }
         }
       `}</style>
 
@@ -267,12 +288,12 @@ const handleActivate = async (id) => {
       )}
 
       {/* Header */}
-      <div className="header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="header-row">
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '700', color: '#1a1a2e', margin: 0 }}>Sponsors</h1>
           <p style={{ color: '#888', fontSize: '13px', margin: '4px 0 0' }}>{stats.total} total · {stats.success} successful</p>
         </div>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="header-actions">
           <button
             onClick={handleExportCSV}
             disabled={exportLoading || filtered.length === 0}
@@ -288,7 +309,7 @@ const handleActivate = async (id) => {
       </div>
 
       {/* Stats Cards */}
-      <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px', marginBottom: '24px' }}>
+      <div className="stats-grid">
         {[
           { label: 'Total',    value: stats.total,                       color: '#0f4c81', bg: '#e8f4fd' },
           { label: 'Success',  value: stats.success,                     color: '#1a7a4a', bg: '#e8fdf0' },
@@ -304,7 +325,7 @@ const handleActivate = async (id) => {
       </div>
 
       {/* Filters */}
-      <div className="filter-row" style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="filter-row">
         <input
           placeholder="🔍 Search name, email, phone, PAN, child..."
           value={search}
@@ -335,13 +356,12 @@ const handleActivate = async (id) => {
       </div>
 
       {/* Table */}
-      <div className="table-wrap" style={{ ...card, overflowX: 'auto', marginBottom: '16px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '700px' }}>
+      <div className="table-wrap" style={{ ...card }}>
+        <table>
           <thead>
             <tr style={{ borderBottom: '2px solid #f5f5f5', background: '#fafafa' }}>
               {['#', 'Name', 'Contact', 'Child', 'Amount', 'Type', 'Category', 'Status', 'Date', 'Actions'].map(h => (
-                <th key={h} style={{ textAlign: 'left', padding: '13px 14px', color: '#888', fontWeight: '600', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>{h}</th>
-              ))}
+<th key={h} style={{ textAlign: 'left', padding: '13px 14px', color: '#888', fontWeight: '600', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px', whiteSpace: 'nowrap' }}>{h}</th>              ))}
             </tr>
           </thead>
           <tbody>
@@ -401,9 +421,9 @@ const handleActivate = async (id) => {
                     style={statusStyle(s.status)}
                   />
                 </td>
-                <td className="desktop-only" style={{ padding: '12px 14px', color: '#aaa', fontSize: '12px', whiteSpace: 'nowrap' }}>
-                  {new Date(s.created_at).toLocaleDateString('en-IN')}
-                </td>
+              <td style={{ padding: '12px 14px', color: '#aaa', fontSize: '12px', whiteSpace: 'nowrap' }}>
+  {new Date(s.created_at).toLocaleDateString('en-IN')}
+</td>
                 <td style={{ padding: '12px 14px' }}>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                     <button
@@ -432,7 +452,7 @@ const handleActivate = async (id) => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
+        <div className="pagination">
           <button onClick={() => setPage(1)} disabled={page === 1} style={btn(page === 1 ? '#f5f5f5' : 'white', page === 1 ? '#ccc' : '#0f4c81', '#e0e0e0')}>«</button>
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} style={btn(page === 1 ? '#f5f5f5' : 'white', page === 1 ? '#ccc' : '#0f4c81', '#e0e0e0')}>‹</button>
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -488,7 +508,7 @@ const handleActivate = async (id) => {
 
             {/* Personal Info */}
             <p style={{ fontSize: '11px', fontWeight: '700', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>Personal Info</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+            <div className="modal-grid-2">
               <DetailRow label="Phone"         value={selectedSponsor.phone} />
               <DetailRow label="Date of Birth" value={selectedSponsor.date_of_birth} />
               <DetailRow label="PAN Number"    value={selectedSponsor.pan_number} />
@@ -497,7 +517,7 @@ const handleActivate = async (id) => {
 
             {/* Address */}
             <p style={{ fontSize: '11px', fontWeight: '700', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>Address</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+            <div className="modal-grid-2">
               <div style={{ gridColumn: '1 / -1' }}>
                 <DetailRow label="Full Address" value={selectedSponsor.address} />
               </div>
@@ -511,7 +531,7 @@ const handleActivate = async (id) => {
             {selectedSponsor.is_company && (
               <>
                 <p style={{ fontSize: '11px', fontWeight: '700', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>Company Details</p>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+                <div className="modal-grid-2">
                   <DetailRow label="Company Name" value={selectedSponsor.company_name} />
                   <DetailRow label="GST Number"   value={selectedSponsor.gst_number} />
                 </div>
@@ -520,7 +540,7 @@ const handleActivate = async (id) => {
 
             {/* Sponsorship */}
             <p style={{ fontSize: '11px', fontWeight: '700', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>Sponsorship</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+            <div className="modal-grid-2">
               <DetailRow label="Child Name"     value={selectedSponsor.child_name} />
               <DetailRow label="Child ID"       value={selectedSponsor.child_id} />
               <DetailRow label="Amount"         value={`₹${Number(selectedSponsor.monthly_amount || 0).toLocaleString('en-IN')}`} />
@@ -531,7 +551,7 @@ const handleActivate = async (id) => {
 
             {/* Payment */}
             <p style={{ fontSize: '11px', fontWeight: '700', color: '#aaa', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '10px' }}>Payment Info</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '20px' }}>
+            <div className="modal-grid-2" style={{ marginBottom: '20px' }}>
               <DetailRow label="Payment ID"      value={selectedSponsor.payment_id} />
               <DetailRow label="Order ID"        value={selectedSponsor.order_id} />
               <DetailRow label="Subscription ID" value={selectedSponsor.subscription_id} />
@@ -541,22 +561,22 @@ const handleActivate = async (id) => {
             </div>
 
             {/* Actions */}
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="modal-actions">
               {selectedSponsor.receipt_number && selectedSponsor.status === 'success' && (
                 <button
                   onClick={() => window.open(`${API}/api/sponsors/${selectedSponsor.id}/receipt`, '_blank')}
                   className="action-btn"
-                  style={{ ...btn('#e8fdf0', '#1a7a4a', '#b2dfdb'), flex: 1 }}
+                  style={btn('#e8fdf0', '#1a7a4a', '#b2dfdb')}
                 >
                   📄 Download Receipt
                 </button>
               )}
-            {selectedSponsor.is_active && (
+              {selectedSponsor.is_active && (
                 <button
                   onClick={() => handleDelete(selectedSponsor.id)}
                   disabled={deleteLoading === selectedSponsor.id}
                   className="action-btn"
-                  style={{ ...btn('#fff8e1', '#f57f17', '#ffe082'), flex: 1 }}
+                  style={btn('#fff8e1', '#f57f17', '#ffe082')}
                 >
                   {deleteLoading === selectedSponsor.id ? '⏳...' : '⏸ Deactivate'}
                 </button>
@@ -566,7 +586,7 @@ const handleActivate = async (id) => {
                   onClick={() => handleActivate(selectedSponsor.id)}
                   disabled={deleteLoading === selectedSponsor.id}
                   className="action-btn"
-                  style={{ ...btn('#e8fdf0', '#1a7a4a', '#b2dfdb'), flex: 1 }}
+                  style={btn('#e8fdf0', '#1a7a4a', '#b2dfdb')}
                 >
                   {deleteLoading === selectedSponsor.id ? '⏳...' : '✅ Activate'}
                 </button>
@@ -575,13 +595,13 @@ const handleActivate = async (id) => {
                 onClick={() => handleHardDelete(selectedSponsor.id)}
                 disabled={deleteLoading === selectedSponsor.id}
                 className="action-btn"
-                style={{ ...btn('#fff0f0', '#e53935', '#ffcdd2'), flex: 1 }}
+                style={btn('#fff0f0', '#e53935', '#ffcdd2')}
               >
                 {deleteLoading === selectedSponsor.id ? '⏳...' : '🗑️ Delete'}
               </button>
               <button
                 onClick={() => setSelectedSponsor(null)}
-                style={{ ...btn('#f5f5f5', '#555'), flex: 1 }}
+                style={btn('#f5f5f5', '#555')}
               >
                 Close
               </button>
