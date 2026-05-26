@@ -3,7 +3,7 @@ import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
 import Layout from '../components/Layout'
 
-const API = 'http://localhost:5000'
+const API = import.meta.env.VITE_API_URL
 
 const formatCurrency = (n) => {
   const num = parseFloat(n) || 0

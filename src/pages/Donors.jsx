@@ -28,8 +28,8 @@ const Donors = () => {
 
   const fetchDonors = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/donors', {
-        headers: { Authorization: `Bearer ${token}` }
+const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/donors`, {       
+   headers: { Authorization: `Bearer ${token}` }
       })
       setDonors(res.data.donors)
     } catch (err) {
@@ -52,20 +52,20 @@ const Donors = () => {
     try {
       let donorId
       if (editingDonor) {
-        await axios.put(`http://localhost:5000/api/donors/${editingDonor.id}`, form, {
+        await axios.put(`${import.meta.env.VITE_API_URL}/api/donors/${editingDonor.id}`, form, {
           headers: { Authorization: `Bearer ${token}` }
         })
         donorId = editingDonor.id
         showSuccess('Donor updated successfully!')
       } else {
-        const res = await axios.post('http://localhost:5000/api/donors', form, {
-          headers: { Authorization: `Bearer ${token}` }
+const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/donors`, form, {         
+   headers: { Authorization: `Bearer ${token}` }
         })
         donorId = res.data.donor.id
         showSuccess('Donor added successfully!')
       }
       if (form.amount && parseFloat(form.amount) > 0) {
-        await axios.post('http://localhost:5000/api/donations', {
+        await axios.post(`${import.meta.env.VITE_API_URL}/api/donations`, {
           donor_id: donorId,
           amount: parseFloat(form.amount),
           payment_method: form.payment_method,
@@ -112,7 +112,7 @@ const Donors = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure?')) return
     try {
-      await axios.delete(`http://localhost:5000/api/donors/${id}`, {
+     await axios.delete(`${import.meta.env.VITE_API_URL}/api/donors/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       showSuccess('Donor deleted successfully!')
